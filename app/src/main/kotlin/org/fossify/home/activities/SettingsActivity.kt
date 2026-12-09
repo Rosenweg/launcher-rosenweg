@@ -16,6 +16,7 @@ import org.fossify.commons.extensions.launchMoreAppsFromUsIntent
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.RosenwegEinstellungen
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.FAQItem
@@ -44,6 +45,8 @@ class SettingsActivity : SimpleActivity() {
         setupEdgeToEdge(padBottomSystem = listOf(binding.settingsNestedScrollview))
         setupMaterialScrollListener(binding.settingsNestedScrollview, binding.settingsAppbar)
         setupOptionsMenu()
+        // Rosenweg: gemeinsamer Abschnitt (Konto und Nextcloud, Updates, Ueber) ganz oben
+        RosenwegEinstellungen.einbinden(this, binding.settingsHolder) { launchAbout() }
     }
 
     override fun onResume() {
@@ -52,9 +55,6 @@ class SettingsActivity : SimpleActivity() {
         refreshMenuItems()
 
         setupCustomizeColors()
-        binding.settingsRwUpdatesHolder.setOnClickListener {
-            ch.rosenweg4303.updater.RosenwegUpdater.jetztPruefen(this)
-        }
         setupUseEnglish()
         setupDoubleTapToLock()
         setupCloseAppDrawerOnOtherAppOpen()
