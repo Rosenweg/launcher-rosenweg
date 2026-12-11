@@ -1421,7 +1421,8 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
                         ?: appWidgetManager!!.installedProviders
                             .firstOrNull { it.provider.className == item.className }
 
-                    if (providerInfo != null && !belegt.add("${item.className}|${item.page}|${item.left}|${item.top}")) {
+                    val platz = "${item.className}|${item.page}|${item.left}|${item.top}"
+                    if (providerInfo != null && !belegt.add(platz)) {
                         removeWidget(item)   // dasselbe Widget doppelt am selben Platz
                     } else if (providerInfo != null && lebend != null && item.widgetId !in lebend) {
                         item.providerInfo = providerInfo
