@@ -217,6 +217,11 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
                 sideMargins.set(newLeft, newTop, newRight, newBottom)
                 cells.clear()
                 gridCenters.clear()
+                // Rosenweg (XCover 4, Android 9, 11.12.2026): Das erste Zeichnen legt die Widgets neu
+                // an. Blieben die alten Ansichten stehen, lag ueber dem Uhr-Widget eine zweite,
+                // leere Kopie (schwarzes Feld ohne Uhrzeit).
+                widgetViews.forEach { removeView(it) }
+                widgetViews.clear()
                 isFirstDraw = true
                 redrawGrid()
             }
@@ -1225,6 +1230,9 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
         appWidgetProviderInfo: AppWidgetProviderInfo,
         item: HomeScreenGridItem,
     ) {
+        // Rosenweg: je Widget nur eine Ansicht (siehe Raender oben)
+        widgetViews.filter { it.tag == item.widgetId }.forEach { removeView(it) }
+        widgetViews.removeAll { it.tag == item.widgetId }
         // we have to pass the base context here, else there will be errors with the themes
         val widgetView = appWidgetHost.createView(
             (context as MainActivity).baseContext,
@@ -1397,14 +1405,28 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
         }
 
         if (isFirstDraw) {
+            // Rosenweg: Kennungen, die Android (noch) kennt. Eine Ansicht mit toter Kennung zeigte
+            // fuer immer nur das leere Ausgangsbild des Widgets.
+            val lebend = try {
+                appWidgetHost.appWidgetIds.toSet()
+            } catch (_: Exception) {
+                null
+            }
+            val belegt = HashSet<String>()
             gridItems
                 .filter { it.type == ITEM_TYPE_WIDGET && !it.outOfBounds() }
+                .sortedByDescending { lebend?.contains(it.widgetId) == true }
                 .forEach { item ->
                     val providerInfo = item.providerInfo
                         ?: appWidgetManager!!.installedProviders
                             .firstOrNull { it.provider.className == item.className }
 
-                    if (providerInfo != null) {
+                    if (providerInfo != null && !belegt.add("${item.className}|${item.page}|${item.left}|${item.top}")) {
+                        removeWidget(item)   // dasselbe Widget doppelt am selben Platz
+                    } else if (providerInfo != null && lebend != null && item.widgetId !in lebend) {
+                        item.providerInfo = providerInfo
+                        bindWidget(item, ohneEinrichtung = true)   // neu anmelden statt leer zeigen
+                    } else if (providerInfo != null) {
                         placeAppWidget(providerInfo, item)
                     } else {
                         removeWidget(item)
