@@ -1291,7 +1291,18 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
     }
 
     private fun calculateWidgetPos(topLeft: Point): Point {
-        val cell = cells[topLeft]!!
+        // Rosenweg: Die Zellen stehen erst nach dem ersten Zeichnen fest und werden bei neuen
+        // Fensterraendern geleert. Wird ein Widget vorher eingebunden (Uhr der Startseite per post,
+        // Galaxy XCover 4 mit Android 9, 11.12.2026), stuerzte der Launcher hier bei jedem Start ab.
+        // Ohne Zelle die Lage aus dem Raster rechnen; jedes Zeichnen setzt die Widgets neu.
+        if (cells.isEmpty() && width > 0 && height > 0) {
+            fillCellSizes()
+        }
+        val cell = cells[topLeft]
+            ?: return Point(
+                topLeft.x * cellWidth + sideMargins.left,
+                topLeft.y * cellHeight + sideMargins.top
+            )
         return Point(
             cell.left + sideMargins.left,
             cell.top + sideMargins.top
