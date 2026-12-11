@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rosenweg Play-Fassung (Flavor gplay, AAB fuer Google Play; Rosenweg/Website android-release.yml,
+     play: true). Der Rosenweg Updater ist ganz weg (app/build.gradle.kts); docs/play-richtlinien.md -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- falls eine andere Bibliothek es mitbringt -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- Geraeteadministrator (Sperren per Doppeltipp): Play erlaubt Device-Admin nur fuer Geraeteverwaltung.
+         Die Einstellung ist in der Play-Fassung ausgeblendet (SettingsActivity, BuildConfig.ROSENWEG_PLAY). -->
+    <application>
+        <receiver android:name=".receivers.LockDeviceAdminReceiver" tools:node="remove" />
+    </application>
+    <!-- Bleibt mit Erklaerung in der Play Console: QUERY_ALL_PACKAGES (Startbildschirm, alle Apps anzeigen) -->
+</manifest>

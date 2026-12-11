@@ -119,6 +119,12 @@ class SettingsActivity : SimpleActivity() {
     }
 
     private fun setupDoubleTapToLock() {
+        // Play-Fassung (Flavor gplay): ohne Geraeteadministrator (src/gplay/AndroidManifest.xml),
+        // Google Play laesst ihn nur fuer Geraeteverwaltung zu
+        if (BuildConfig.ROSENWEG_PLAY) {
+            binding.settingsDoubleTapToLockHolder.beGone()
+            return
+        }
         val devicePolicyManager = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
         binding.settingsDoubleTapToLock.isChecked = devicePolicyManager.isAdminActive(
             ComponentName(this, LockDeviceAdminReceiver::class.java)
