@@ -28,7 +28,11 @@ base {
 }
 
 android {
-    compileSdk = project.libs.versions.app.build.compileSDKVersion.get().toInt()
+    compileSdk {
+        version = release(project.libs.versions.app.build.compileSDKVersion.get().toInt()) {
+            minorApiLevel = project.libs.versions.app.build.compileSDKMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = project.property("APP_ID").toString()
@@ -151,7 +155,7 @@ configurations.configureEach {
 
 dependencies {
     // Rosenweg Updater (ohne Geraet: alle Rosenweg-Apps aus dem Katalog der Anlage aktuell halten)
-    "fossImplementation"("ch.rosenweg4303:updater:0.1.10") // nur foss, siehe oben
+    "fossImplementation"("ch.rosenweg4303:updater:0.2.0") // nur foss, siehe oben
     implementation(libs.fossify.commons)
 
     implementation(libs.bundles.room)
