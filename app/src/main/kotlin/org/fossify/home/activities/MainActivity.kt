@@ -4,7 +4,6 @@ import org.fossify.home.extensions.rosenwegVersteckt
 import org.fossify.home.extensions.istVerwaltetesRosenwegTelefon
 import org.fossify.home.extensions.rosenwegAngemeldet
 
-import android.os.Build
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
@@ -1337,24 +1336,22 @@ class MainActivity : SimpleActivity(), FlingListener {
         callback: (canBind: Boolean) -> Unit,
     ) {
         mActionOnWidgetConfiguredWidget = callback
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Activity Result API: Ergebnis kommt in onActivityResultReceived
-            val sender = appWidgetHost.getIntentSenderForConfigureActivity(appWidgetId, 0)
-            launchIntentSenderForResult(sender, REQUEST_CONFIGURE_WIDGET)
-        } else {
-            // Vor Android 12 gibt es keinen IntentSender dafuer; Ergebnis kommt in onActivityResult
-            appWidgetHost.startAppWidgetConfigureActivityForResult(
-                this,
-                appWidgetId,
-                0,
-                REQUEST_CONFIGURE_WIDGET,
-                null
-            )
-        }
+        // AppWidgetHost kennt nur diesen Weg (System-IntentSender, die Konfigurations-Activity ist
+        // meist nicht exportiert); das Ergebnis kommt im klassischen onActivityResult an.
+        appWidgetHost.startAppWidgetConfigureActivityForResult(
+            this,
+            appWidgetId,
+            0,
+            REQUEST_CONFIGURE_WIDGET,
+            null
+        )
     }
 
-    /** Nur fuer die Widget-Konfiguration vor Android 12 (siehe handleWidgetConfigureScreen). */
-    @Deprecated("Activity Result API; nur fuer AppWidgetHost vor Android 12")
+    /**
+     * Nur fuer die Widget-Konfiguration (AppWidgetHost.startAppWidgetConfigureActivityForResult
+     * liefert hierher); alles andere kommt ueber die Activity Result API in onActivityResultReceived.
+     */
+    @Deprecated("Nur fuer AppWidgetHost, sonst Activity Result API")
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
