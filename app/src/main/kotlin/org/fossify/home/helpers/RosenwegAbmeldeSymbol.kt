@@ -36,14 +36,11 @@ object RosenwegAbmeldeSymbol {
     fun abgleichen(c: Context) {
         if (!c.istVerwaltetesRosenwegTelefon()) return
         try {
-            val db = c.homeScreenGridItemsDB
-            val alle = db.getAllItems()
+            val alle = c.homeScreenGridItemsDB.getAllItems()
             val vorhanden = alle.filter { it.packageName == PAKET && it.activityName == KLASSE }
-            if (!eingeschaltet(c)) {
-                vorhanden.forEach { it.id?.let { id -> db.deleteItemById(id) } }
-                if (vorhanden.isNotEmpty()) Log.i(TAG, "Abmelde-Symbol von der Startseite entfernt")
-            } else if (vorhanden.isEmpty()) {
-                ablegen(c, alle)
+            when {
+                !eingeschaltet(c) -> entfernen(c, vorhanden)
+                vorhanden.isEmpty() -> ablegen(c, alle)
             }
         } catch (e: Exception) {
             Log.w(TAG, "Abmelde-Symbol: $e")
@@ -66,6 +63,11 @@ object RosenwegAbmeldeSymbol {
             if (s != null) return Triple(s, z, false)
         }
         return null
+    }
+
+    private fun entfernen(c: Context, vorhanden: List<HomeScreenGridItem>) {
+        vorhanden.mapNotNull { it.id }.forEach { c.homeScreenGridItemsDB.deleteItemById(it) }
+        if (vorhanden.isNotEmpty()) Log.i(TAG, "Abmelde-Symbol von der Startseite entfernt")
     }
 
     private fun ablegen(c: Context, alle: List<HomeScreenGridItem>) {
