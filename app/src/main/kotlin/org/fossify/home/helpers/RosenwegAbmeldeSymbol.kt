@@ -31,44 +31,55 @@ object RosenwegAbmeldeSymbol {
         false
     }
 
-    /** Im Hintergrund aufrufen (Datenbank). */
+    /** Im Hintergrund aufrufen (Datenbank). Fehler nur loggen: die Startseite soll trotzdem kommen. */
+    @Suppress("TooGenericExceptionCaught")
     fun abgleichen(c: Context) {
+        if (!c.istVerwaltetesRosenwegTelefon()) return
         try {
-            if (!c.istVerwaltetesRosenwegTelefon()) return
             val db = c.homeScreenGridItemsDB
             val alle = db.getAllItems()
             val vorhanden = alle.filter { it.packageName == PAKET && it.activityName == KLASSE }
             if (!eingeschaltet(c)) {
                 vorhanden.forEach { it.id?.let { id -> db.deleteItemById(id) } }
                 if (vorhanden.isNotEmpty()) Log.i(TAG, "Abmelde-Symbol von der Startseite entfernt")
-                return
+            } else if (vorhanden.isEmpty()) {
+                ablegen(c, alle)
             }
-            if (vorhanden.isNotEmpty()) return
-            val spalten = c.config.homeColumnCount
-            val zeilen = c.config.homeRowCount
-            val oben = alle.filter { it.parentId == null }
-            // 1. Dock (auf jeder Seite sichtbar), 2. erste Seite oben rechts (neben der Uhr), 3. erste freie Stelle
-            // letzte Dock-Stelle bleibt der Kamera (rosenwegStandard)
-            val dockFrei = (0 until spalten - 1).firstOrNull { s -> oben.none { it.docked && it.left == s } }
-            val stelle: Pair<Int, Int> = if (dockFrei != null) Pair(dockFrei, zeilen - 1) else {
-                fun frei(s: Int, z: Int) = oben.none { !it.docked && it.page == 0 && s in it.left..it.right && z in it.top..it.bottom }
-                (0 until zeilen - 1).asSequence().flatMap { z -> (spalten - 1 downTo 0).asSequence().map { s -> Pair(s, z) } }
-                    .firstOrNull { frei(it.first, it.second) } ?: run {
-                    Log.w(TAG, "Kein Platz fuer das Abmelde-Symbol")
-                    return
-                }
-            }
-            val (spalte, zeile) = stelle
-            db.insert(
-                HomeScreenGridItem(
-                    id = null, left = spalte, top = zeile, right = spalte, bottom = zeile, page = 0,
-                    packageName = PAKET, activityName = KLASSE, title = "Abmelden", type = ITEM_TYPE_ICON,
-                    className = "", widgetId = -1, shortcutId = "", icon = null, docked = dockFrei != null, parentId = null
-                )
-            )
-            Log.i(TAG, "Abmelde-Symbol abgelegt: Spalte $spalte, Zeile $zeile" + if (dockFrei != null) " (Dock)" else "")
         } catch (e: Exception) {
             Log.w(TAG, "Abmelde-Symbol: $e")
         }
+    }
+
+    /** Stelle (Spalte, Zeile, im Dock) fuer das Symbol, oder null, wenn alles belegt ist. */
+    private fun stelle(c: Context, alle: List<HomeScreenGridItem>): Triple<Int, Int, Boolean>? {
+        val spalten = c.config.homeColumnCount
+        val zeilen = c.config.homeRowCount
+        val oben = alle.filter { it.parentId == null }
+        // 1. Dock (auf jeder Seite sichtbar; die letzte Stelle bleibt der Kamera, rosenwegStandard)
+        val dock = (0 until spalten - 1).firstOrNull { s -> oben.none { it.docked && it.left == s } }
+        if (dock != null) return Triple(dock, zeilen - 1, true)
+        // 2. erste Seite, von oben rechts her (neben der Uhr)
+        val seite = oben.filter { !it.docked && it.page == 0 }
+        fun frei(s: Int, z: Int) = seite.none { s in it.left..it.right && z in it.top..it.bottom }
+        for (z in 0 until zeilen - 1) {
+            val s = (spalten - 1 downTo 0).firstOrNull { frei(it, z) }
+            if (s != null) return Triple(s, z, false)
+        }
+        return null
+    }
+
+    private fun ablegen(c: Context, alle: List<HomeScreenGridItem>) {
+        val (spalte, zeile, imDock) = stelle(c, alle) ?: run {
+            Log.w(TAG, "Kein Platz fuer das Abmelde-Symbol")
+            return
+        }
+        c.homeScreenGridItemsDB.insert(
+            HomeScreenGridItem(
+                id = null, left = spalte, top = zeile, right = spalte, bottom = zeile, page = 0,
+                packageName = PAKET, activityName = KLASSE, title = "Abmelden", type = ITEM_TYPE_ICON,
+                className = "", widgetId = -1, shortcutId = "", icon = null, docked = imDock, parentId = null
+            )
+        )
+        Log.i(TAG, "Abmelde-Symbol abgelegt: Spalte $spalte, Zeile $zeile" + if (imDock) " (Dock)" else "")
     }
 }
