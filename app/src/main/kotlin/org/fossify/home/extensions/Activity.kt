@@ -1,6 +1,7 @@
 package org.fossify.home.extensions
 
 import android.app.Activity
+import org.fossify.commons.extensions.launchForResultCompat
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -120,7 +121,7 @@ fun Activity.canAppBeUninstalled(packageName: String): Boolean {
 fun Activity.uninstallApp(packageName: String) {
     Intent(Intent.ACTION_DELETE).apply {
         data = Uri.fromParts("package", packageName, null)
-        startActivityForResult(this, UNINSTALL_APP_REQUEST_CODE)
+        launchForResultCompat(this, UNINSTALL_APP_REQUEST_CODE)
     }
 }
 

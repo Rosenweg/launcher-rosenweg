@@ -366,8 +366,8 @@ class MainActivity : SimpleActivity(), FlingListener {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
-        super.onActivityResult(requestCode, resultCode, resultData)
+    override fun onActivityResultReceived(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        super.onActivityResultReceived(requestCode, resultCode, resultData)
 
         when (requestCode) {
             UNINSTALL_APP_REQUEST_CODE -> {
@@ -952,7 +952,7 @@ class MainActivity : SimpleActivity(), FlingListener {
 
     private fun requestHomeRole() {
         if (isQPlus()) {
-            startActivityForResult(
+            launchForResult(
                 roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME),
                 REQUEST_SET_DEFAULT
             )
@@ -1325,7 +1325,7 @@ class MainActivity : SimpleActivity(), FlingListener {
             Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, appWidgetInfo.provider)
-                startActivityForResult(this, REQUEST_ALLOW_BINDING_WIDGET)
+                launchForResult(this, REQUEST_ALLOW_BINDING_WIDGET)
             }
         }
     }
@@ -1336,6 +1336,8 @@ class MainActivity : SimpleActivity(), FlingListener {
         callback: (canBind: Boolean) -> Unit,
     ) {
         mActionOnWidgetConfiguredWidget = callback
+        // AppWidgetHost kennt nur diesen Weg (System-IntentSender, die Konfigurations-Activity ist
+        // meist nicht exportiert); das Ergebnis kommt im klassischen onActivityResult an.
         appWidgetHost.startAppWidgetConfigureActivityForResult(
             this,
             appWidgetId,
@@ -1343,6 +1345,19 @@ class MainActivity : SimpleActivity(), FlingListener {
             REQUEST_CONFIGURE_WIDGET,
             null
         )
+    }
+
+    /**
+     * Nur fuer die Widget-Konfiguration (AppWidgetHost.startAppWidgetConfigureActivityForResult
+     * liefert hierher); alles andere kommt ueber die Activity Result API in onActivityResultReceived.
+     */
+    @Deprecated("Nur fuer AppWidgetHost, sonst Activity Result API")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        super.onActivityResult(requestCode, resultCode, resultData)
+        if (requestCode == REQUEST_CONFIGURE_WIDGET) {
+            onActivityResultReceived(requestCode, resultCode, resultData)
+        }
     }
 
     fun handleShorcutCreation(
@@ -1353,7 +1368,7 @@ class MainActivity : SimpleActivity(), FlingListener {
         val componentName = ComponentName(activityInfo.packageName, activityInfo.name)
         Intent(Intent.ACTION_CREATE_SHORTCUT).apply {
             component = componentName
-            startActivityForResult(this, REQUEST_CREATE_SHORTCUT)
+            launchForResult(this, REQUEST_CREATE_SHORTCUT)
         }
     }
 
