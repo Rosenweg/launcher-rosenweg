@@ -14,6 +14,7 @@ import android.util.Size
 import androidx.annotation.RequiresApi
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.helpers.isSPlus
+import org.fossify.home.helpers.RosenwegAbmeldeSymbol
 import org.fossify.home.databases.AppsDatabase
 import org.fossify.home.helpers.Config
 import org.fossify.home.interfaces.AppLaunchersDao
@@ -39,12 +40,16 @@ val Context.hiddenIconsDB: HiddenIconsDao
 val Context.roleManager: RoleManager
     get() = getSystemService(RoleManager::class.java)
 
-fun Context.getDrawableForPackageName(packageName: String): Drawable? {
+fun Context.getDrawableForPackageName(packageName: String, activityName: String = ""): Drawable? {
     var drawable: Drawable? = null
     try {
         // try getting the properly colored launcher icons
         val launcher = getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        val activityList = launcher.getActivityList(packageName, Process.myUserHandle())[0]
+        val alle = launcher.getActivityList(packageName, Process.myUserHandle())
+        // Rosenweg: Symbol genau dieser Activity (Geraete-App hat zusaetzlich "Abmelden");
+        // ohne Angabe nie das Abmelde-Symbol
+        val activityList = alle.firstOrNull { activityName.isNotEmpty() && it.name == activityName }
+            ?: alle.firstOrNull { it.name != RosenwegAbmeldeSymbol.KLASSE } ?: alle[0]
         drawable = activityList.getBadgedIcon(0)
     } catch (e: Exception) {
     } catch (e: Error) {
