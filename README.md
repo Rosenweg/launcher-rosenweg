@@ -75,6 +75,7 @@ Auf den geteilten Telefonen (mit Rosenweg Gerät, Anmeldung per Karte am Sperrbi
 |---|---|
 | Einstellungen pro Person | Nach dem Anmelden holt die App die Einstellungen der Person von der Telefonanlage; ist die Fassung dort neuer, gilt sie, sonst geht die hiesige hoch. Jede Änderung geht kurz danach hoch. Gerätebezogenes (Pfade, Zähler, Hinweise, PIN) bleibt auf dem Gerät. |
 | Startseite pro Person | nach der Anmeldung holt der Launcher die Startseite der Person und baut sie neu auf; beim Verlassen geht eine geänderte Startseite hoch; beim Abmelden zurück auf den Standard. Ohne Rosenweg Gerät passiert nichts. |
+| Abmelden-Symbol | solange jemand angemeldet ist, steht das rote Symbol „Abmelden“ von Rosenweg Gerät auf der Startseite: im Dock, ist das voll, auf der ersten Seite neben der Uhr. Abgemeldet verschwindet es. |
 | Niemand angemeldet | der Launcher springt zurück zum Sperrbildschirm von Rosenweg Gerät |
 | Apps ausblenden | Rosenweg Gerät kann weitere Apps ausblenden (Managed Configuration, Schlüssel `unsichtbar`; gepflegt auf /smartphones) |
 | Updates | Rosenweg Gerät installiert die App aus dem App-Katalog und hält sie aktuell. |

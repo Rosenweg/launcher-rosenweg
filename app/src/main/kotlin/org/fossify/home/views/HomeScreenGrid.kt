@@ -62,6 +62,7 @@ import org.fossify.home.databinding.HomeScreenGridBinding
 import org.fossify.home.extensions.config
 import org.fossify.home.extensions.getDrawableForPackageName
 import org.fossify.home.extensions.homeScreenGridItemsDB
+import org.fossify.home.helpers.RosenwegAbmeldeSymbol
 import org.fossify.home.helpers.ITEM_TYPE_FOLDER
 import org.fossify.home.helpers.ITEM_TYPE_ICON
 import org.fossify.home.helpers.RosenwegStartseite
@@ -244,6 +245,8 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
 
     fun fetchGridItems() {
         ensureBackgroundThread {
+            // Rosenweg: "Abmelden", solange angemeldet (vor dem Standard: die Uhr weicht ihm aus)
+            RosenwegAbmeldeSymbol.abgleichen(context)
             val providers = appWidgetManager.installedProviders
             val rosenwegWidgets = rosenwegAusstehend(providers) + listOfNotNull(rosenwegStandard(providers))
             val versteckt = context.rosenwegVersteckt()   // Rosenweg: System-Telefon-Apps ausblenden
@@ -258,7 +261,7 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
             gridItems = ArrayList(alleItems.filter { it.packageName !in versteckt })
             gridItems.toImmutableList().forEach { item ->
                 if (item.type == ITEM_TYPE_ICON) {
-                    item.drawable = context.getDrawableForPackageName(item.packageName)
+                    item.drawable = context.getDrawableForPackageName(item.packageName, item.activityName)
                 } else if (item.type == ITEM_TYPE_FOLDER) {
                     item.drawable = item.toFolder().generateDrawable()
                 } else if (item.type == ITEM_TYPE_SHORTCUT) {
